@@ -17,6 +17,7 @@ export function ChapterHadiths({ bookSlug, chapterId, onBack }: ChapterHadithsPr
     book: bookSlug,
     chapter: chapterId,
     paginate: 10,
+    page,
   });
 
   const getStatusIcon = (status: string) => {

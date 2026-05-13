@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGetHadithsQuery } from '../services/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Button } from './ui/button';
@@ -16,11 +16,16 @@ export function Hadiths() {
   });
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    setPage(1);
+  }, [searchParams.hadithEnglish, searchParams.book, searchParams.status]);
+
   const { data, isLoading, error } = useGetHadithsQuery({
     ...searchParams,
     hadithEnglish: searchParams.hadithEnglish || undefined,
     book: searchParams.book || undefined,
     status: searchParams.status || undefined,
+    page,
   });
 
   const getStatusIcon = (status: string) => {

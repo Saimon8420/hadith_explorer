@@ -73,9 +73,9 @@ export const hadithApi = createApi({
     getBooks: builder.query<BooksResponse, void>({
       query: () => `books?apiKey=${API_KEY}`,
     }),
-    getChapters: builder.query<ChaptersResponse, { bookSlug: string; paginate?: number }>({
-      query: ({ bookSlug, paginate = 25 }) =>
-        `${bookSlug}/chapters?apiKey=${API_KEY}&paginate=${paginate}`,
+    getChapters: builder.query<ChaptersResponse, { bookSlug: string; paginate?: number; page?: number }>({
+      query: ({ bookSlug, paginate = 25, page = 1 }) =>
+        `${bookSlug}/chapters?apiKey=${API_KEY}&paginate=${paginate}&page=${page}`,
     }),
     getHadiths: builder.query<HadithsResponse, {
       hadithEnglish?: string;
@@ -86,6 +86,7 @@ export const hadithApi = createApi({
       chapter?: string;
       status?: string;
       paginate?: number;
+      page?: number;
     }>({
       query: (params) => {
         const queryParams = new URLSearchParams({ apiKey: API_KEY });
@@ -98,6 +99,7 @@ export const hadithApi = createApi({
         if (params.chapter) queryParams.append('chapter', params.chapter);
         if (params.status) queryParams.append('status', params.status);
         if (params.paginate) queryParams.append('paginate', params.paginate.toString());
+        if (params.page) queryParams.append('page', params.page.toString());
 
         return `hadiths?${queryParams.toString()}`;
       },

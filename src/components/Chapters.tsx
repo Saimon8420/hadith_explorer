@@ -15,7 +15,8 @@ export function Chapters({ bookSlug, onBack, onChapterSelect }: ChaptersProps) {
   const [page, setPage] = useState(1);
   const { data, isLoading, error } = useGetChaptersQuery({
     bookSlug,
-    paginate: 25
+    paginate: 25,
+    page,
   });
 
   if (isLoading) {

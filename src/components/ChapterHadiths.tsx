@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGetHadithsQuery } from '../services/api';
 import { Card, CardContent, CardHeader, CardDescription } from './ui/card';
 import { Button } from './ui/button';
-import { Loader } from './ui/spinner';
+import { Loader, Spinner } from './ui/spinner';
 import { ArrowLeft, BookOpen, CheckCircle, AlertCircle, HelpCircle } from 'lucide-react';
 
 interface ChapterHadithsProps {
@@ -13,12 +13,13 @@ interface ChapterHadithsProps {
 
 export function ChapterHadiths({ bookSlug, chapterId, onBack }: ChapterHadithsProps) {
   const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useGetHadithsQuery({
+  const { data, isLoading, isFetching, error } = useGetHadithsQuery({
     book: bookSlug,
     chapter: chapterId,
     paginate: 10,
     page,
   });
+  const isRefetching = isFetching && !isLoading;
 
   const getStatusIcon = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -78,7 +79,7 @@ export function ChapterHadiths({ bookSlug, chapterId, onBack }: ChapterHadithsPr
 
       {data?.hadiths?.data && data.hadiths.data.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 gap-4">
+          <div className={`grid grid-cols-1 gap-4 transition-opacity ${isRefetching ? 'opacity-50 pointer-events-none' : ''}`}>
             {data.hadiths.data.map((hadith) => (
               <Card key={hadith.id} className="overflow-hidden">
                 <CardHeader className="pb-3">
@@ -147,8 +148,9 @@ export function ChapterHadiths({ bookSlug, chapterId, onBack }: ChapterHadithsPr
               >
                 Previous
               </Button>
-              <div className="flex items-center px-4 text-sm">
-                Page {page} of {data.hadiths.last_page}
+              <div className="flex items-center gap-2 px-4 text-sm">
+                {isRefetching && <Spinner size="sm" />}
+                <span>Page {page} of {data.hadiths.last_page}</span>
               </div>
               <Button
                 variant="outline"

@@ -1,7 +1,7 @@
 import { useGetChaptersQuery } from '../services/api';
 import { Card, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
-import { Loader } from './ui/spinner';
+import { Loader, Spinner } from './ui/spinner';
 import { ArrowLeft, BookMarked } from 'lucide-react';
 import { useState } from 'react';
 
@@ -13,11 +13,12 @@ interface ChaptersProps {
 
 export function Chapters({ bookSlug, onBack, onChapterSelect }: ChaptersProps) {
   const [page, setPage] = useState(1);
-  const { data, isLoading, error } = useGetChaptersQuery({
+  const { data, isLoading, isFetching, error } = useGetChaptersQuery({
     bookSlug,
     paginate: 25,
     page,
   });
+  const isRefetching = isFetching && !isLoading;
 
   if (isLoading) {
     return <Loader message="Loading chapters..." />;
@@ -47,7 +48,7 @@ export function Chapters({ bookSlug, onBack, onChapterSelect }: ChaptersProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <div className={`grid grid-cols-1 gap-4 transition-opacity ${isRefetching ? 'opacity-50 pointer-events-none' : ''}`}>
         {data?.chapters?.data?.map((chapter) => (
           <Card
             key={chapter.id}
@@ -94,8 +95,9 @@ export function Chapters({ bookSlug, onBack, onChapterSelect }: ChaptersProps) {
           >
             Previous
           </Button>
-          <div className="flex items-center px-4">
-            Page {page} of {data.chapters.last_page}
+          <div className="flex items-center gap-2 px-4">
+            {isRefetching && <Spinner size="sm" />}
+            <span>Page {page} of {data.chapters.last_page}</span>
           </div>
           <Button
             variant="outline"

@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Select } from './ui/select';
-import { Loader } from './ui/spinner';
+import { Loader, Spinner } from './ui/spinner';
 import { Search, BookOpen, CheckCircle, AlertCircle, HelpCircle } from 'lucide-react';
 
 export function Hadiths() {
@@ -20,13 +20,14 @@ export function Hadiths() {
     setPage(1);
   }, [searchParams.hadithEnglish, searchParams.book, searchParams.status]);
 
-  const { data, isLoading, error } = useGetHadithsQuery({
+  const { data, isLoading, isFetching, error } = useGetHadithsQuery({
     ...searchParams,
     hadithEnglish: searchParams.hadithEnglish || undefined,
     book: searchParams.book || undefined,
     status: searchParams.status || undefined,
     page,
   });
+  const isRefetching = isFetching && !isLoading;
 
   const getStatusIcon = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -139,7 +140,7 @@ export function Hadiths() {
             Found {data.hadiths.total} hadiths
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className={`grid grid-cols-1 gap-4 transition-opacity ${isRefetching ? 'opacity-50 pointer-events-none' : ''}`}>
             {data.hadiths.data.map((hadith) => (
               <Card key={hadith.id} className="overflow-hidden">
                 <CardHeader className="pb-3">
@@ -211,8 +212,9 @@ export function Hadiths() {
               >
                 Previous
               </Button>
-              <div className="flex items-center px-4 text-sm">
-                Page {page} of {data.hadiths.last_page}
+              <div className="flex items-center gap-2 px-4 text-sm">
+                {isRefetching && <Spinner size="sm" />}
+                <span>Page {page} of {data.hadiths.last_page}</span>
               </div>
               <Button
                 variant="outline"
